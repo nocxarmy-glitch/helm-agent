@@ -12,6 +12,54 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# ── 0. Pre-flight Dependency Check ────────────────────────────────────
+def preflight_check():
+    import subprocess
+    REQUIRED = {
+        "rich": "rich",
+        "requests": "requests",
+        "cryptography": "cryptography",
+        "telegram": "python-telegram-bot",
+        "PIL": "Pillow",
+        "psutil": "psutil",
+        "playwright": "playwright",
+        "playwright_stealth": "playwright-stealth",
+        "mcp": "mcp",
+        "aiohttp": "aiohttp",
+        "prompt_toolkit": "prompt_toolkit"
+    }
+    missing = []
+    for mod, pkg in REQUIRED.items():
+        try:
+            __import__(mod)
+        except ImportError:
+            missing.append(pkg)
+    if missing:
+        print("\n[HELM] Missing dependency detected:")
+        for m in missing:
+            print(f"  - {m}")
+        print("\nInstall now? [Y/N]")
+        try:
+            ans = input("> ").strip().lower()
+        except KeyboardInterrupt:
+            sys.exit(1)
+        if ans == 'y':
+            print("\n[HELM] Installing dependencies...")
+            cmd = [sys.executable, "-m", "pip", "install"] + missing + ["--break-system-packages"]
+            try:
+                subprocess.check_call(cmd)
+                print("\n[HELM] Dependencies installed successfully. Please restart HELM.")
+            except Exception as e:
+                print(f"\n[HELM] Failed to install dependencies: {e}")
+                print("Please install them manually using:")
+                print(f"pip install {' '.join(missing)} --break-system-packages")
+            sys.exit(0)
+        else:
+            print("\n[HELM] Cannot start without required dependencies. Exiting.")
+            sys.exit(1)
+
+preflight_check()
+
 # ── 1. Migrate old directories (silent, idempotent) ──────────────────
 try:
     import helm as _helm_brain

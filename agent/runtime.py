@@ -116,7 +116,7 @@ def start_guardian() -> subprocess.Popen:
     """Launch Guardian as a standalone background subprocess."""
     guardian_script = root_dir / "agent" / "guardian.py"
     if not guardian_script.exists():
-        print("[Runtime] Guardian script not found — skipping.", flush=True)
+        print("[HELM Core] Guardian script not found — skipping.", flush=True)
         return None
     try:
         proc = subprocess.Popen(
@@ -128,10 +128,10 @@ def start_guardian() -> subprocess.Popen:
         # Read first line to confirm startup
         first_line = proc.stdout.readline()
         if first_line:
-            print(f"[Runtime] {first_line.strip()}", flush=True)
+            print(f"[HELM Core] {first_line.strip()}", flush=True)
         return proc
     except Exception as e:
-        print(f"[Runtime] Failed to start Guardian: {e}", flush=True)
+        print(f"[HELM Core] Failed to start Guardian: {e}", flush=True)
         return None
 
 
