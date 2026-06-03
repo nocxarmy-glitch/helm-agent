@@ -1,0 +1,8 @@
+{
+  "name": "files",
+  "version": "1.0.0",
+  "enabled": false,
+  "trusted": false,
+  "description": "File system operations restricted to storage directory",
+  "commands": ["read_file", "write_file", "list_directory", "delete_file", "search_in_files"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "memory",
+  "version": "1.0.0",
+  "enabled": false,
+  "trusted": false,
+  "description": "Agent memory operations",
+  "commands": ["save_memory", "get_memory", "list_memory", "delete_memory", "search_memory"]
+}

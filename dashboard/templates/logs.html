@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Session Logs</h2>
+    <form method="GET" class="search-form" style="margin-bottom: 20px;">
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <select name="level" style="flex: 1;">
+                <option value="" {% if current_filter == '' %}selected{% endif %}>All Levels</option>
+                <option value="INFO" {% if current_filter == 'INFO' %}selected{% endif %}>INFO</option>
+                <option value="WARN" {% if current_filter == 'WARN' %}selected{% endif %}>WARN</option>
+                <option value="ERROR" {% if current_filter == 'ERROR' %}selected{% endif %}>ERROR</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+    
+    <div class="log-viewer">
+        {% for log in logs %}
+            <div class="log-line"><small>{{ log }}</small></div>
+        {% else %}
+            <div class="log-line text-secondary">No logs found.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELM Agent Control Center</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="sidebar">
+        <h2>HELM CC</h2>
+        <ul>
+            <li><a href="{{ url_for('index') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('telegram') }}">Telegram</a></li>
+            <li><a href="{{ url_for('skills') }}">Skills Manager</a></li>
+            <li><a href="{{ url_for('memory_viewer') }}">Memory Viewer</a></li>
+            <li><a href="{{ url_for('logs') }}">Session Logs</a></li>
+            <li><a href="{{ url_for('whitelist') }}">Whitelist</a></li>
+            <li><a href="{{ url_for('blacklist') }}">Blacklist</a></li>
+        </ul>
+        <div class="logout-btn">
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+    </nav>
+    <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        // Modal logic for untrusted skills
+        function confirmEnable(event, form) {
+            const isTrusted = form.getAttribute('data-trusted') === 'True';
+            if (!isTrusted) {
+                event.preventDefault();
+                if (confirm("This skill is not marked as trusted. Review its handler.py before enabling. Are you sure you want to enable it?")) {
+                    form.submit();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

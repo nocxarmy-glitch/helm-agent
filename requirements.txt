@@ -1,0 +1,10 @@
+python-telegram-bot
+openai
+cryptography
+aiohttp
+rich
+flask
+bcrypt
+mcp
+playwright
+playwright-stealth

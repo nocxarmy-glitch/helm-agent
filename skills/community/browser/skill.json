@@ -1,0 +1,10 @@
+{
+  "name": "browser",
+  "version": "1.0.0",
+  "enabled": false,
+  "trusted": true,
+  "builtin": true,
+  "description": "Stealth web browser for personal automation",
+  "tools": ["fetch_url", "summarize_url", "search_web", "screenshot_url"],
+  "entry": "handler.py"
+}

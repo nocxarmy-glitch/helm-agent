@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Skill Manager</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Version</th>
+                <th>Status</th>
+                <th>Trusted</th>
+                <th>Commands</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for skill in skills %}
+            <tr>
+                <td>{{ skill.name }}</td>
+                <td>{{ skill.version }}</td>
+                <td>
+                    <span class="badge {{ 'badge-success' if skill.enabled else 'badge-secondary' }}">
+                        {{ 'Enabled' if skill.enabled else 'Disabled' }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge {{ 'badge-primary' if skill.trusted else 'badge-warning' }}">
+                        {{ 'Yes' if skill.trusted else 'No' }}
+                    </span>
+                </td>
+                <td><small>{{ skill.commands | join(', ') }}</small></td>
+                <td>
+                    <form method="POST" style="display:inline;" data-trusted="{{ skill.trusted }}" onsubmit="confirmEnable(event, this)">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <input type="hidden" name="skill_name" value="{{ skill.name }}"/>
+                        {% if skill.enabled %}
+                            <input type="hidden" name="action" value="disable"/>
+                            <button type="submit" class="btn btn-sm btn-danger">Disable</button>
+                        {% else %}
+                            <input type="hidden" name="action" value="enable"/>
+                            <button type="submit" class="btn btn-sm btn-success">Enable</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">No skills discovered.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

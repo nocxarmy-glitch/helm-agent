@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Whitelist</h2>
+    <p>Only users/groups in this list can interact with the agent when Telegram Mode is active.</p>
+    
+    <form method="POST" class="add-form" style="margin-bottom: 20px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <input type="hidden" name="action" value="add"/>
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="text" name="entry" placeholder="User ID or Username" required style="flex:1;">
+            <button type="submit" class="btn btn-success">Add</button>
+        </div>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Entry</th>
+                <th style="width: 100px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in whitelist %}
+            <tr>
+                <td>{{ entry }}</td>
+                <td>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <input type="hidden" name="action" value="remove"/>
+                        <input type="hidden" name="entry" value="{{ entry }}"/>
+                        <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No whitelist entries. Agent will ignore all messages.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Telegram Setup</h2>
+    <div class="info-block">
+        <p>Current Status: <strong>{{ 'Token Configured' if has_token else 'No Token' }}</strong></p>
+    </div>
+    
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="form-group">
+            <label>New Bot Token</label>
+            <input type="text" name="bot_token" placeholder="123456789:ABCdefGhI..." required>
+            <small>Stored encrypted. Never displayed again.</small>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Token</button>
+    </form>
+</div>
+{% endblock %}

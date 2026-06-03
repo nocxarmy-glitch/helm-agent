@@ -1,0 +1,7 @@
+{
+    "openrouter_api_key": "",
+    "telegram_bot_token": "",
+    "telegram_mode": false,
+    "whitelist": [],
+    "blacklist": []
+}

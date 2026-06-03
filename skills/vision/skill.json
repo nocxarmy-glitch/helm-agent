@@ -1,0 +1,27 @@
+{
+    "name": "vision",
+    "description": "HELM Vision Intelligence Engine. Analyzes images, screenshots, code, charts, and documents.",
+    "version": "1.0.0",
+    "builtin": true,
+    "enabled": true,
+    "tools": [
+        {
+            "name": "analyze_image",
+            "description": "Analyzes an image file and returns a structured intelligence report about its contents.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "image_path": {
+                        "type": "string",
+                        "description": "Absolute path to the image file to analyze."
+                    },
+                    "context_hint": {
+                        "type": "string",
+                        "description": "Optional context or specific question about the image."
+                    }
+                },
+                "required": ["image_path"]
+            }
+        }
+    ]
+}

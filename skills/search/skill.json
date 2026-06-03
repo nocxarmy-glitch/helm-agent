@@ -1,0 +1,8 @@
+{
+  "name": "search",
+  "version": "1.0.0",
+  "enabled": false,
+  "trusted": false,
+  "description": "Unified search across web, files, and memory",
+  "commands": ["search_all"]
+}

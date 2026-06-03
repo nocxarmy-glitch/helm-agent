@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Memory Viewer</h2>
+    <form method="GET" class="search-form">
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="text" name="q" placeholder="Search memory..." value="{{ query }}" style="flex:1;">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{{ url_for('memory_viewer') }}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+
+    <table class="data-table" style="margin-top: 20px;">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Key</th>
+                <th>Value</th>
+                <th>Updated</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in memories %}
+            <tr>
+                <td>{{ item.category }}</td>
+                <td>{{ item.key }}</td>
+                <td><small>{{ item.value | truncate(100) }}</small></td>
+                <td><small>{{ item.updated_at[:16].replace('T', ' ') }}</small></td>
+                <td>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <input type="hidden" name="action" value="delete"/>
+                        <input type="hidden" name="category" value="{{ item.category }}"/>
+                        <input type="hidden" name="key" value="{{ item.key }}"/>
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this memory?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No memories found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

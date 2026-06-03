@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Agent Dashboard</h2>
+    <div class="stats-grid">
+        <div class="stat-box">
+            <h3>Telegram Mode</h3>
+            <p class="stat-value {{ 'text-success' if stats.telegram_mode else 'text-danger' }}">
+                {{ 'ACTIVE' if stats.telegram_mode else 'OFFLINE' }}
+            </p>
+        </div>
+        <div class="stat-box">
+            <h3>Total Skills</h3>
+            <p class="stat-value">{{ stats.total_skills }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>Enabled Skills</h3>
+            <p class="stat-value text-primary">{{ stats.enabled_skills }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

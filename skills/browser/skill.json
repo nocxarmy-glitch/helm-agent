@@ -1,0 +1,8 @@
+{
+  "name": "browser",
+  "version": "1.0.0",
+  "enabled": false,
+  "trusted": false,
+  "description": "Web browsing capability",
+  "commands": ["fetch_url", "summarize_page", "search_web", "follow_links", "save_findings"]
+}

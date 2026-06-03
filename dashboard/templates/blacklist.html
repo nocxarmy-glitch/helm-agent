@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Blacklist</h2>
+    <p>Users or groups in this list will be strictly blocked, even if they are in the whitelist.</p>
+    
+    <form method="POST" class="add-form" style="margin-bottom: 20px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <input type="hidden" name="action" value="add"/>
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="text" name="entry" placeholder="User ID or Username" required style="flex:1;">
+            <button type="submit" class="btn btn-danger">Add to Blacklist</button>
+        </div>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Entry</th>
+                <th style="width: 100px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in blacklist %}
+            <tr>
+                <td>{{ entry }}</td>
+                <td>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <input type="hidden" name="action" value="remove"/>
+                        <input type="hidden" name="entry" value="{{ entry }}"/>
+                        <button type="submit" class="btn btn-sm btn-secondary">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No blacklist entries.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
