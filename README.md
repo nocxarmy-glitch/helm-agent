@@ -36,10 +36,10 @@ HELM is a highly sophisticated, vision-enabled autonomous AI agent built to mana
 Get HELM running in under two minutes:
 
 ```bash
-git clone https://github.com/your-username/helm-agent.git
+git clone https://github.com/nocxarmy-glitch/helm-agent.git
 cd helm-agent
 pip install -r requirements.txt
-python agent/runtime.py
+python helmtui.py
 ```
 
 ---
@@ -61,8 +61,8 @@ You can control HELM remotely and seamlessly using Telegram.
 
 1. **Create Bot:** Message [@BotFather](https://t.me/botfather) on Telegram and use `/newbot` to create a new bot.
 2. **Get Token:** Copy the HTTP API Token provided by BotFather.
-3. **Configure HELM:** Run `python agent/runtime.py --setup-telegram` (or via the TUI menu) to securely save your token and whitelist your personal Telegram ID.
-4. **Launch Integration:** Start the agent with the Telegram flag enabled, and HELM will instantly process all messages and images sent to the bot.
+3. **Configure HELM:** Run `python helmtui.py` to securely save your token during setup, or configure it via `settings.json`.
+4. **Launch Integration:** Start the agent and HELM will instantly process all messages and images sent to the bot.
 
 ---
 
