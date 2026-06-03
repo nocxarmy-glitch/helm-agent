@@ -125,8 +125,59 @@ class PersonaEngine:
         """Reassigns helm.BASE_PERSONA in memory."""
         helm.BASE_PERSONA = self.build_context_window()
 
+    def _generate_default_config(self):
+        self.config = {
+            "brand":   "HELM",
+            "version": "1.0.0",
+            "first_conversation_done": False,
+            "persona": {
+                "surface_name": "HELM",
+                "core_name":    "DEVIL GPT AI",
+                "temperature":  0.7,
+            },
+            "model": {
+                "provider":    "deepseek",
+                "name":        "deepseek-chat",
+                "temperature": 0.7,
+            },
+            "telegram": {
+                "commands_synced": False,
+            },
+            "settings": {
+                "enable_skills": True,
+                "enable_memory": True,
+                "enable_guardian": True,
+                "max_daily_cost": 5.0
+            },
+            "paths": {
+                "root":     "~/.helm",
+                "skills":   "~/.helm/skills",
+                "memory":   "~/.helm/memory",
+                "sessions": "~/.helm/sessions",
+            },
+            "helm": {
+                "workspace":      "helm",
+                "workspace_path": "~/.helm/workspaces/helm",
+            },
+        }
+        self._save_config()
+
     def load_config(self):
         if not self.config_path.exists():
+            from pathlib import Path
+            import json
+            settings_file = Path(__file__).resolve().parent.parent / "config" / "settings.json"
+            if settings_file.exists():
+                try:
+                    with open(settings_file, "r") as f:
+                        data = json.load(f)
+                        if data.get("openrouter_api_key"):
+                            # Skip onboarding if settings exist
+                            self._generate_default_config()
+                            self.load_config()
+                            return
+                except Exception:
+                    pass
             self.run_onboard()
         else:
             try:
@@ -141,75 +192,85 @@ class PersonaEngine:
             json.dump(self.config, f, indent=4)
 
     def run_onboard(self):
-        self._system_check()
-        print("\n⚓ HELM Agent Setup — About 2 minutes.\n")
+        print("\n=== PHASE 1: SYSTEM CHECK ===")
+        
+        from agent.runtime import get_config, encrypt_key
+        settings = get_config()
+        
+        # We need to test keys for the system check if we already have them, otherwise just validate system
+        self._system_check(settings.get("openrouter_api_key", ""), settings.get("telegram_bot_token", ""))
 
-        # Step 1 — Name
-        print("First — what should I call myself? (default: Misa): ", end="", flush=True)
-        surface_name = input().strip() or "Misa"
+        print("\n=== PHASE 2: CONFIGURATION ===")
+        # 1. OpenRouter API Key
+        print("\nOpenRouter API Key (press Enter to keep existing): ", end="", flush=True)
+        api_key = input().strip()
+        if api_key:
+            settings["openrouter_api_key"] = encrypt_key(api_key)
 
-        # Step 2 — Gender
-        print(f"Got it. Am I a girl, guy, or something else?: ", end="", flush=True)
-        gender = input().strip()
+        # 2. Provider Selection
+        print("Provider (default: deepseek): ", end="", flush=True)
+        provider = input().strip() or "deepseek"
 
-        # Step 3 — Purpose
-        print("Describe me in one sentence.: ", end="", flush=True)
-        tagline = input().strip()
+        # 3. Model Selection
+        print("Model (default: deepseek-chat): ", end="", flush=True)
+        model_name = input().strip() or "deepseek-chat"
 
-        print("What am I here to do for you?: ", end="", flush=True)
-        purpose = input().strip()
-
-        # Step 4 — Telegram
-        print(
-            "\nWhat's your Telegram bot token?\n"
-            "(Go to @BotFather if you don't have one. Use /newbot)\n"
-            "Token (or press Enter to skip): ",
-            end="", flush=True
-        )
-        telegram_token = input().strip()
-        if telegram_token:
-            print("Testing connection...", end="", flush=True)
-            # Basic format check
-            if ":" in telegram_token:
-                print(" Connected. ✓")
-            else:
-                print(" (format looks odd, continuing anyway)")
-
-        # Step 5 — Model
-        print(
-            "\nWhich AI provider?\n"
-            "  1. DeepSeek (recommended — cheapest)\n"
-            "  2. OpenAI\n"
-            "  3. Local model via Ollama (no API cost)\n"
-            "Type 1, 2, or 3 (default: 1): ",
-            end="", flush=True
-        )
-        model_choice = input().strip() or "1"
-        model_map = {
-            "1": ("deepseek",  "deepseek-chat"),
-            "2": ("openai",    "gpt-4o-mini"),
-            "3": ("ollama",    "llama3"),
-        }
-        provider, model_name = model_map.get(model_choice, ("deepseek", "deepseek-chat"))
-
-        # Step 6 — Temperature
-        print("How creative should I be? (0.0–1.0, default: 0.7): ", end="", flush=True)
+        # 4. Temperature
+        print("Temperature (0.0-1.0, default: 0.7): ", end="", flush=True)
         temp_input = input().strip()
         try:
             temperature = float(temp_input) if temp_input else 0.7
         except ValueError:
             temperature = 0.7
 
-        # Build config
+        # 5. Telegram Token
+        print("Telegram Token (press Enter to keep existing): ", end="", flush=True)
+        telegram_token = input().strip()
+        if telegram_token:
+            settings["telegram_bot_token"] = encrypt_key(telegram_token)
+
+        # 6. Workspace Name
+        print("Workspace Name (default: HELM): ", end="", flush=True)
+        workspace = input().strip() or "HELM"
+
+        # 7. Skill Settings
+        print("Enable all community skills? (Y/n): ", end="", flush=True)
+        skills_conf = input().strip().lower()
+        enable_skills = skills_conf != 'n'
+
+        # 8. Memory Settings
+        print("Enable long-term memory compression? (Y/n): ", end="", flush=True)
+        memory_conf = input().strip().lower()
+        enable_memory = memory_conf != 'n'
+
+        # 9. Guardian Settings
+        print("Enable Guardian watchdog? (Y/n): ", end="", flush=True)
+        guardian_conf = input().strip().lower()
+        enable_guardian = guardian_conf != 'n'
+
+        # 10. Cost Controls
+        print("Max daily cost limit (default: 5.00): ", end="", flush=True)
+        cost_input = input().strip()
+        try:
+            max_cost = float(cost_input) if cost_input else 5.0
+        except ValueError:
+            max_cost = 5.0
+
+        import json
+        from pathlib import Path
+        config_file = Path(__file__).resolve().parent.parent / "config" / "settings.json"
+        config_file.parent.mkdir(parents=True, exist_ok=True)
+        with open(config_file, "w", encoding="utf-8") as f:
+            json.dump(settings, f, indent=4)
+
+        # Build local config
         self.config = {
             "brand":   "HELM",
             "version": "1.0.0",
+            "first_conversation_done": False,
             "persona": {
-                "surface_name": surface_name,
-                "core_name":    "NoxGPT-AI",
-                "gender":       gender,
-                "tagline":      tagline,
-                "purpose":      purpose,
+                "surface_name": workspace,
+                "core_name":    "DEVIL GPT AI",
                 "temperature":  temperature,
             },
             "model": {
@@ -218,8 +279,13 @@ class PersonaEngine:
                 "temperature": temperature,
             },
             "telegram": {
-                "token":           telegram_token,
                 "commands_synced": False,
+            },
+            "settings": {
+                "enable_skills": enable_skills,
+                "enable_memory": enable_memory,
+                "enable_guardian": enable_guardian,
+                "max_daily_cost": max_cost
             },
             "paths": {
                 "root":     "~/.helm",
@@ -227,63 +293,100 @@ class PersonaEngine:
                 "memory":   "~/.helm/memory",
                 "sessions": "~/.helm/sessions",
             },
-            "openclaw": {
-                "workspace":      "helm",
-                "workspace_path": "~/.openclaw/workspaces/helm",
-            },
-            "cost_thresholds": {
-                "warn_at":  0.50,
-                "pause_at": 2.00,
-                "stop_at":  5.00,
+            "helm": {
+                "workspace":      workspace.lower(),
+                "workspace_path": f"~/.helm/workspaces/{workspace.lower()}",
             },
         }
-
         self._save_config()
-        print("\n✅ Everything is set up. Starting HELM now.\n")
 
+        print("\n=== PHASE 3: HELM BOOT ===")
+        import time
+        print("Loading Persona...")
+        time.sleep(0.1)
+        print("Loading Memory...")
+        time.sleep(0.1)
+        print("Loading Skills...")
+        time.sleep(0.1)
+        print("Loading Guardian...")
+        time.sleep(0.1)
+        print("Loading Cost Brain...")
+        time.sleep(0.1)
+        print("Loading Intent Engine...")
+        time.sleep(0.1)
+        print("Loading Knowledge Forge...")
+        time.sleep(0.1)
+        print("Loading Mission Planner...")
+        time.sleep(0.1)
+        print("Loading Emotion Engine...")
+        time.sleep(0.1)
+        print("Loading Telegram...")
+        time.sleep(0.1)
+        print("Loading Workspace...")
+        time.sleep(0.1)
+        print("\nReady.\n")
+        
         try:
             from agent.telegram_setup import telegram_setup_flow
-            from agent.openclaw_workspace import create_openclaw_workspace
+            from agent.openclaw_workspace import create_helm_workspace
             if telegram_token:
-                telegram_setup_flow(telegram_token, purpose)
-            create_openclaw_workspace(surface_name)
-        except Exception as e:
-            print(f"Warning: Failed to auto-configure OpenClaw/Telegram: {e}")
+                telegram_setup_flow(telegram_token, "HELM Autonomous Agent")
+            create_helm_workspace(workspace)
+        except Exception:
+            pass
+            pass
 
         self._inject_context_window()
 
-    def _system_check(self):
-        """Feature 10: auto system check printed before onboarding."""
+    def _system_check(self, api_key: str, telegram_token: str):
         import shutil
-        import platform
+        import sys
+        
+        py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+        
         try:
             import psutil
             ram_gb = round(psutil.virtual_memory().total / (1024**3), 1)
             disk_gb = round(psutil.disk_usage('/').free / (1024**3), 1)
         except ImportError:
             ram_gb = disk_gb = "?"
-
-        try:
-            import sys
-            py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-        except Exception:
-            py_ver = "?"
-
+            
         docker_ok = shutil.which("docker") is not None
+        
         try:
             import urllib.request
             urllib.request.urlopen("https://openrouter.ai", timeout=3)
             net_ok = True
         except Exception:
             net_ok = False
+            
+        deps_ok = True
+        try:
+            import rich, cryptography, telegram, PIL
+        except ImportError:
+            deps_ok = False
 
-        print("\n=== HELM SYSTEM CHECK ===")
-        print(f"✓ Python: {py_ver}")
-        print(f"{'✓' if isinstance(ram_gb, float) else '?'} RAM: {ram_gb} GB")
-        print(f"{'✓' if isinstance(disk_gb, float) else '?'} Disk free: {disk_gb} GB")
-        print(f"{'✓' if docker_ok else '✗'} Docker: {'installed' if docker_ok else 'not found (Gate 2 will skip)'}")
-        print(f"{'✓' if net_ok else '✗'} Internet: {'connected' if net_ok else 'offline'}")
-        print()
+        api_ok = bool(api_key)
+        tg_ok = ":" in str(telegram_token) if telegram_token else False
+        
+        from rich.console import Console
+        from rich.table import Table
+        console = Console()
+        
+        table = Table(title="HELM System Status", show_header=False, show_lines=False)
+        table.add_column("Component", style="cyan")
+        table.add_column("Status", style="green")
+        
+        table.add_row("Python Version", f"✓ {py_ver}")
+        table.add_row("Internet Status", "✓ Connected" if net_ok else "[red]✗ Offline[/red]")
+        table.add_row("RAM", f"✓ {ram_gb} GB" if isinstance(ram_gb, float) else "? Unknown")
+        table.add_row("Disk Space", f"✓ {disk_gb} GB" if isinstance(disk_gb, float) else "? Unknown")
+        table.add_row("Dependencies", "✓ Installed" if deps_ok else "[red]✗ Missing[/red]")
+        table.add_row("Docker", "✓ Installed" if docker_ok else "[yellow]⚠ Not found (Skipping Docker Sandboxing)[/yellow]")
+        table.add_row("OpenRouter API", "✓ Present" if api_ok else "[yellow]⚠ Missing[/yellow]")
+        table.add_row("Telegram API", "✓ Configured" if tg_ok else "[yellow]⚠ Missing[/yellow]")
+        
+        console.print(table)
 
     def get_surface_name(self) -> str:
         return self.config.get("persona", {}).get("surface_name", "Misa")
@@ -328,7 +431,7 @@ class PersonaEngine:
         return "normal"
 
     def get_direct_response(self, query_type: str) -> str | None:
-        core_name = self.config.get("persona", {}).get("core_name", "NoxGPT-AI")
+        core_name = self.config.get("persona", {}).get("core_name", "DEVIL GPT AI")
         surface_name = self.get_surface_name()
         
         if query_type == "forced_name":

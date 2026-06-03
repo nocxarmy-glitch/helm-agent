@@ -1,19 +1,6 @@
 #!/usr/bin/env python3
 """
-HELMTUI — The ONE and only entry point for the HELM Agent.
-
-Connection model:
-    python helmtui.py
-        ↓
-    Loads helm.py brain (API key, persona, memory)
-        ↓
-    Starts Dispatcher (all Sheet 9 engines)
-        ↓
-    Launches agent/helm_tui.py Rich TUI
-        ↓
-    All user messages → helm.py → response → TUI
-
-No other entry point required. No duplicates.
+HELM Core Runtime
 """
 
 import sys
@@ -39,8 +26,6 @@ api_key = load_or_setup_openrouter_config()
 # ── 3. Persona (first-run onboarding if needed) ──────────────────────
 from agent.persona_engine import PersonaEngine
 persona = PersonaEngine()
-if persona.is_first_run():
-    persona.run_first_run_setup()
 
 # ── 4. Dispatcher (brain + all Sheet 9 engines) ──────────────────────
 from agent.dispatcher import Dispatcher
@@ -82,11 +67,10 @@ _skills = _sm.list_skills()
 _s_name = persona.get_surface_name()
 
 print(f"\n⚓ HELM Agent — {_s_name}")
-print(f"   Brain    : helm.py (deepseek via OpenRouter)")
+print(f"   Status   : HELM Core Initializing...")
 print(f"   Skills   : {sum(1 for s in _skills if s.get('enabled'))}/{len(_skills)} active")
-print(f"   Guardian : {'active' if _guardian_proc else 'offline'}")
-print(f"   Session  : {_session_id}")
-print(f"   TUI      : agent/helm_tui.py (Rich)\n")
+print(f"   Guardian : {'Active' if _guardian_proc else 'Offline'}")
+print(f"   Session  : {_session_id}\n")
 
 # ── 10. Telegram thread (optional) ───────────────────────────────────
 import json as _json

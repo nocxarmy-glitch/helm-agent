@@ -29,7 +29,7 @@ class TUIApplication:
     def build_layout(self) -> Layout:
         p = self.dispatcher.persona
         s_name = p.surface_name
-        name_str = f"NoxGPT-AI [{s_name}]" if s_name else "NoxGPT-AI"
+        name_str = f"DEVIL GPT AI [{s_name}]" if s_name else "DEVIL GPT AI"
         
         sys_info = self.dispatcher.linux_context.get_display_info()
         distro = sys_info["distro"]
@@ -46,7 +46,7 @@ class TUIApplication:
             if role == "user":
                 chat_text += f"[bold cyan]You:[/bold cyan] {msg}\n"
             elif role == "agent":
-                disp_name = s_name if s_name else "NoxGPT-AI"
+                disp_name = s_name if s_name else "DEVIL GPT AI"
                 chat_text += f"[bold green]{disp_name}:[/bold green] {msg}\n"
             elif role == "skill":
                 chat_text += f"[dim]\u25cf {msg}[/dim]\n"
@@ -112,7 +112,7 @@ class TUIApplication:
                     new_name = input("").strip()
                     if new_name.lower() == 'clear':
                         self.dispatcher.persona.reset_to_default()
-                        self.history.append(("skill", "Switched to default persona: NoxGPT-AI"))
+                        self.history.append(("skill", "Switched to default persona: DEVIL GPT AI"))
                     elif new_name:
                         self.dispatcher.persona.set_surface_name(new_name)
                         self.history.append(("skill", f"Surface name changed to {new_name}"))

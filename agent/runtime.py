@@ -214,13 +214,13 @@ async def main():
     if not args.no_guardian:
         guardian_proc = start_guardian()
 
+    # ── Persona (Handles Initial Setup) ──────────────────────────────
+    persona = PersonaEngine()
+    if args.setup_persona:
+        persona.run_onboard()
+
     # ── API key ──────────────────────────────────────────────────────
     api_key = load_or_setup_openrouter_config()
-
-    # ── Persona ──────────────────────────────────────────────────────
-    persona = PersonaEngine()
-    if args.setup_persona or persona.is_first_run():
-        persona.run_first_run_setup()
 
     # ── Dispatcher ───────────────────────────────────────────────────
     dispatcher = Dispatcher(api_key=api_key)
@@ -234,7 +234,7 @@ async def main():
     num_skills  = len(skills)
     num_enabled = sum(1 for s in skills if s.get("enabled"))
     s_name      = persona.surface_name if hasattr(persona, "surface_name") else persona.get_surface_name()
-    agent_display = f"NoxGPT-AI | {s_name}" if s_name else "NoxGPT-AI"
+    agent_display = f"DEVIL GPT AI | {s_name}" if s_name else "DEVIL GPT AI"
 
     config    = get_config()
     run_tg    = args.telegram or config.get("telegram_mode", False)

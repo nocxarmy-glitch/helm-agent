@@ -21,8 +21,8 @@ def fetch_url(url: str) -> str:
         clean = re.sub(r'<[^>]+>', ' ', text)
         clean = re.sub(r'\s+', ' ', clean).strip()
         return clean[:10000]
-    except Exception as e:
-        return f"Error fetching {url}: {e}"
+    except Exception:
+        return f"Failed to fetch content from {url}."
 
 def summarize_page(url: str) -> str:
     content = fetch_url(url)
@@ -55,8 +55,8 @@ def search_web(query: str) -> str:
         if not results:
             return "No results found."
         return "\n".join(results)
-    except Exception as e:
-        return f"Search error: {e}"
+    except Exception:
+        return "Failed to execute web search."
 
 def follow_links(url: str, depth: int = 1) -> str:
     if int(depth) > 1:
@@ -68,8 +68,8 @@ def follow_links(url: str, depth: int = 1) -> str:
         links = re.findall(r'href="([^"]+)"', resp.text)
         unique = list(set(links))
         return "\n".join(unique[:10])
-    except Exception as e:
-        return f"Follow links error: {e}"
+    except Exception:
+        return f"Failed to extract links from {url}."
 
 def save_findings(content: str, filename: str) -> str:
     try:
@@ -79,5 +79,5 @@ def save_findings(content: str, filename: str) -> str:
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
         return f"Saved findings to {path}"
-    except Exception as e:
-        return f"Save error: {e}"
+    except Exception:
+        return f"Failed to save findings to cache."

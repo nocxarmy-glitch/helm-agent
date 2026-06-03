@@ -751,9 +751,9 @@ def migrate_helm_dirs():
 
 
 
-    old_workspace = home / ".openclaw" / "workspaces" / "marina"
+    old_workspace = home / ".helm" / "workspaces" / "marina"
 
-    new_workspace = home / ".openclaw" / "workspaces" / "helm"
+    new_workspace = home / ".helm" / "workspaces" / "helm"
 
     if old_workspace.exists() and old_workspace.is_dir() and not new_workspace.exists():
 
@@ -761,7 +761,7 @@ def migrate_helm_dirs():
 
             old_workspace.rename(new_workspace)
 
-            print("[HELM] Migrated openclaw workspace")
+            print("[HELM] Migrated HELM workspace")
 
         except Exception:
 

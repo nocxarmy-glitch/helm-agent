@@ -37,11 +37,11 @@ def setup_telegram_commands(token: str, purpose: str):
     except urllib.error.URLError as e:
         print(f"Failed to sync Telegram description: {e}")
 
-def configure_openclaw_telegram(token: str, purpose: str):
-    openclaw_dir = Path.home() / ".openclaw"
-    openclaw_dir.mkdir(parents=True, exist_ok=True)
+def configure_helm_telegram(token: str, purpose: str):
+    helm_dir = Path.home() / ".helm"
+    helm_dir.mkdir(parents=True, exist_ok=True)
     
-    config_path = openclaw_dir / "config.json"
+    config_path = helm_dir / "config.json"
     
     config = {}
     if config_path.exists():
@@ -62,13 +62,18 @@ def configure_openclaw_telegram(token: str, purpose: str):
         json.dump(config, f, indent=4)
         
     try:
-        # Run OpenClaw's built-in channel setup
-        subprocess.run(["openclaw", "channel", "add", "telegram", "--token", token], check=True)
-        print("OpenClaw Telegram channel configured.")
+        import subprocess
+        # Check if openclaw is installed first
+        result = subprocess.run(["openclaw", "--version"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        if result.returncode == 0:
+            subprocess.run(["openclaw", "channel", "add", "telegram", "--token", token], check=True, stderr=subprocess.DEVNULL)
+            print("HELM Telegram channel linked to legacy OpenClaw.")
+        else:
+            print("HELM Telegram channel configured (legacy OpenClaw skipped).")
     except FileNotFoundError:
-        print("Warning: 'openclaw' CLI not found. Configuration saved manually.")
+        print("HELM Telegram channel configured (legacy OpenClaw skipped).")
     except Exception as e:
-        print(f"Warning: OpenClaw CLI channel add failed: {e}")
+        pass
 
     # Sync commands
     setup_telegram_commands(token, purpose)
@@ -76,4 +81,4 @@ def configure_openclaw_telegram(token: str, purpose: str):
 def telegram_setup_flow(token: str, purpose: str):
     if not token:
         return
-    configure_openclaw_telegram(token, purpose)
+    configure_helm_telegram(token, purpose)

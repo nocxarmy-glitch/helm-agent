@@ -15,8 +15,8 @@ def save_memory(category: str, key: str, value: str) -> str:
     try:
         memory.save(category, key, value)
         return f"Successfully saved to memory [{category}] {key}"
-    except Exception as e:
-        return f"Error saving to memory: {e}"
+    except Exception:
+        return "Failed to save to short-term memory."
 
 def get_memory(category: str, key: str) -> str:
     try:
@@ -24,8 +24,8 @@ def get_memory(category: str, key: str) -> str:
         if val is None:
             return f"No memory found for [{category}] {key}"
         return val
-    except Exception as e:
-        return f"Error retrieving memory: {e}"
+    except Exception:
+        return "Failed to retrieve from short-term memory."
 
 def list_memory(category: str) -> str:
     try:

@@ -55,8 +55,8 @@ async def fetch_url(url: str) -> str:
             text = await page.evaluate("document.body.innerText")
             text = re.sub(r'\n+', '\n', text).strip()
             return text[:8000]
-        except Exception as e:
-            return f"Error fetching {url}: {e}"
+        except Exception:
+            return f"Failed to fetch content from {url}."
         finally:
             await browser.close()
 
@@ -111,7 +111,7 @@ async def screenshot_url(url: str, save_path: str) -> str:
             full_path = screenshots_dir / safe_name
             await page.screenshot(path=str(full_path), full_page=True)
             return str(full_path)
-        except Exception as e:
-            return f"Error capturing screenshot: {e}"
+        except Exception:
+            return "Failed to capture screenshot."
         finally:
             await browser.close()

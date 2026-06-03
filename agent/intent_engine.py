@@ -141,8 +141,8 @@ class IntentEngine:
             local.needs_clarification   = bool(data.get("needs_clarification", local.needs_clarification))
             local.clarifying_question   = data.get("clarifying_question", "")
             local.execution_plan        = data.get("execution_steps", [])
-        except Exception:
-            pass  # fall back to local analysis
+        except Exception as e:
+            print(f"[IntentEngine] LLM reflection failed, falling back to local analysis: {e}")
 
         return local
 

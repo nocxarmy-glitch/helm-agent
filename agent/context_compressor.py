@@ -1,7 +1,7 @@
 """
 HELM Context Compression Engine — Feature 7
 Intelligently manages the context window before it overflows.
-Solves OpenClaw's context compaction disasters.
+Solves legacy context compaction disasters.
 
 Tiers (based on fill %):
   TIER 1: < 60%  — no action

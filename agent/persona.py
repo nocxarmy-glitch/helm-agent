@@ -55,7 +55,7 @@ class PersonaEngine:
             "version": "1.0.0",
             "persona": {
                 "surface_name": surface_name,
-                "core_name": "NoxGPT-AI",
+                "core_name": "DEVIL GPT AI",
                 "purpose": purpose,
                 "temperature": temperature
             },
@@ -140,7 +140,7 @@ class PersonaEngine:
         return "normal"
 
     def get_direct_response(self, query_type: str) -> str | None:
-        core_name = self.config.get("persona", {}).get("core_name", "NoxGPT-AI")
+        core_name = self.config.get("persona", {}).get("core_name", "DEVIL GPT AI")
         surface_name = self.get_surface_name()
         
         if query_type == "forced_name":

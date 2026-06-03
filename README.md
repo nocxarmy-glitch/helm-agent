@@ -1,114 +1,121 @@
 # HELM AGENT
 
-## PHASE 1: CORE RUNTIME
+**The most advanced local AI agent runtime.**
 
-Phase 1 establishes the core runtime for the HELM Agent, acting as the primary interface to `helm.py` without modifying its internal brain logic or personas.
+HELM is a highly sophisticated, vision-enabled autonomous AI agent built to manage, orchestrate, and execute complex workflows entirely on your local machine. Leveraging a powerful Multi-Agent Council, real-time memory management, and deep visual intelligence, HELM acts as a complete, context-aware digital brain capable of handling everything from rapid code analysis to multi-lingual document translation natively via Telegram or the built-in TUI.
 
-### Installation Steps
-1. Ensure Python 3.10+ is installed on your system.
-2. Clone this repository (or navigate to your working directory).
-3. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/status-Active-success)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 
-### OpenRouter API Key Setup
-The system securely manages your OpenRouter API key using machine-local symmetric encryption (Fernet). The key is never logged, exposed to UIs, or printed after setup.
+---
 
-On your first run, the agent will prompt you in the terminal ONLY:
-`Enter your OpenRouter API key:`
+## ✨ Features
 
-Simply paste your key. It will be encrypted and stored in `config/settings.json`. If you move the project to another machine, the encryption will fail gracefully and prompt you to re-enter the key.
+- **Autonomous Agent Runtime:** Uninterrupted, asynchronous background execution driven by the core dispatcher.
+- **Telegram Integration:** Interact with HELM from anywhere. Send messages, commands, and images directly from your phone.
+- **OpenRouter Support:** Natively integrates with `gpt-4o`, `claude-3`, and open-source models via OpenRouter.
+- **Vision Intelligence:** Multimodal support capable of understanding charts, documents, and screenshots instantly.
+- **OCR:** Extracts raw text, cleans formatting, and summarizes content instantly.
+- **Screenshot Analysis:** Automatically detects Web UI, Mobile UI, terminals, and software configuration screens.
+- **Memory System:** Long-term vector persistence, context compression, and automatic state summarization.
+- **Knowledge Forge:** Dynamically organizes and retrieves specialized domain context.
+- **Mission Planner:** Autonomously breaks down complex goals into executable steps.
+- **Guardian Layer:** Real-time safety filters preventing catastrophic operations or PII extraction.
+- **Multi-Agent Council:** Dynamically assigns specialized sub-agents to solve complex problems asynchronously.
+- **Skill System:** Extensible tool framework supporting plugins, file operations, web browsing, and code execution.
+- **Emotion Engine:** Adapts HELM's responses based on user sentiment, tone, and historical interaction.
+- **Context Compression:** Keeps token usage low while retaining critical conversational context over long periods.
+- **Audit Trail:** Logs every token, action, and decision for full cost and security transparency.
 
-### How to Run
-Start the core runtime with the following command:
+---
+
+## 🚀 Quick Start
+
+Get HELM running in under two minutes:
+
 ```bash
+git clone https://github.com/your-username/helm-agent.git
+cd helm-agent
+pip install -r requirements.txt
 python agent/runtime.py
 ```
 
-## PHASE 2: TELEGRAM + SKILLS + MEMORY
+---
 
-Phase 2 introduces Telegram channel integration, a secure skills architecture, and an isolated agent memory system.
+## ⚙️ Configuration
 
-### Telegram Setup
-To configure Telegram as the primary interface, run:
-```bash
-python agent/runtime.py --setup-telegram
-```
-You will be prompted to enter your Telegram Bot Token and a comma-separated list of whitelisted user IDs or usernames. The bot token is securely encrypted using machine-local symmetric encryption, just like the OpenRouter key. 
+HELM uses OpenRouter to access world-class models without tying you to a single provider. 
 
-After setup, running `python agent/runtime.py` will launch the agent in Telegram mode. The bot will automatically ignore any messages from users or groups not in the whitelist. You can also explicitly ban users by adding them to the `blacklist` array in `config/settings.json`.
+**OpenRouter API Key**
+1. Get your free API key from [openrouter.ai/keys](https://openrouter.ai/keys).
+2. During your **first launch**, HELM will automatically ask you to input your API key in the terminal.
+3. The key is securely encrypted using machine-specific cryptographic signatures and stored locally in your `config` directory. You will never need to enter it again.
 
-### Skills System
-The agent supports a dynamic, plugin-based skills architecture:
-- **Browser Skill**: Web searching (DuckDuckGo), URL fetching, crawling, and AI-powered page summarization.
-- **Files Skill**: Secure local file read/write operations strictly sandboxed to the `storage/` directory.
-- **Memory Skill**: Key-value agent memory operations.
-- **Search Skill**: Unified federated search across web, files, and memory.
+---
 
-**Security**: All skills are disabled by default. You must explicitly enable them. Untrusted skills require manual approval before execution.
+## 📱 Telegram Setup
 
-### Memory System
-Agent memory is stored persistently in a local SQLite database (`storage/memory.db`) and separated strictly from chat conversation history. The Agent Memory is used for storing tasks, notes, preferences, skill states, and logs persistently across sessions.
+You can control HELM remotely and seamlessly using Telegram.
 
-## PHASE 3: AGENT CONTROL CENTER
+1. **Create Bot:** Message [@BotFather](https://t.me/botfather) on Telegram and use `/newbot` to create a new bot.
+2. **Get Token:** Copy the HTTP API Token provided by BotFather.
+3. **Configure HELM:** Run `python agent/runtime.py --setup-telegram` (or via the TUI menu) to securely save your token and whitelist your personal Telegram ID.
+4. **Launch Integration:** Start the agent with the Telegram flag enabled, and HELM will instantly process all messages and images sent to the bot.
 
-Phase 3 introduces the HELM CC (Control Center), a secure, local web dashboard for managing the agent's state, skills, and settings.
+---
 
-### Starting the Dashboard
-Run the following command to start the dashboard:
-```bash
-python dashboard/app.py
-```
-By default, the dashboard runs on `http://127.0.0.1:7860`. You can change the port by modifying `dashboard/app.py`.
+## 👁️ Vision Capabilities
 
-### Security Implementation
-The Control Center is designed to be management-only and strictly secure:
-- **First-Run Authentication**: On the first visit, you will be prompted to set a master password. This password is hashed via bcrypt and stored in `settings.json`.
-- **Session Protection**: All routes are protected by a session-based `login_required` decorator.
-- **CSRF Tokens**: All configuration forms require CSRF token validation to prevent cross-site request forgery.
-- **Rate Limiting**: To prevent brute force attacks, 5 failed login attempts will result in a 15-minute lockout based on IP address.
-- **Secret Masking**: Any secrets (like Telegram bot tokens or OpenRouter API keys) are strictly masked in logs as `••••••••` + the last 4 characters. The dashboard NEVER returns your raw secrets.
-- **Skill Authorizations**: For safety, enabling any skill flagged as untrusted requires explicit manual confirmation.
+HELM features a dedicated Vision Engine (`vision/`) that understands visual context natively. Just send an image to HELM via Telegram, and it will immediately analyze it without requiring any extra commands.
 
-## PHASE 4: TUI & SKILL ECOSYSTEM
+- **Read Screenshots:** HELM identifies the UI layout, spots bugs, and suggests immediate improvements.
+- **Read Code Images:** Send a picture of a syntax error or IDE window; HELM extracts the code and suggests fixes.
+- **Analyze Errors:** Point HELM at a traceback and it will diagnose the root cause.
+- **OCR:** HELM can seamlessly read signs, receipts, invoices, and whiteboards.
+- **Translate Text:** Automatically detects foreign text across multiple languages (Hindi, Bengali, Chinese, Japanese, Korean, Arabic) and returns a clean English translation.
 
-Phase 4 introduces the rich terminal interface, the dual persona wrapper, and the dynamic OpenClaw MCP skill bridge.
+---
 
-### How to Start TUI
-The new interactive Terminal UI (TUI) is the primary local interface. Start it by running:
-```bash
-python agent/runtime.py
-```
-To run both the TUI locally and the Telegram bot in the background simultaneously:
-```bash
-python agent/runtime.py --telegram
+## 🏗️ Project Architecture
+
+```text
+helm-agent/
+├── agent/       # Core brain logic, dispatcher, emotion engine, and agent lifecycle
+├── config/      # Encrypted settings, user preferences, and OpenRouter keys
+├── skills/      # Tool registry (Browser, File Management, Vision, and Community plugins)
+├── storage/     # Local database, audit trails, memory vectors, and session history
+└── vision/      # Standalone Vision Engine (OCR, screenshot, and document analyzers)
 ```
 
-### Slash Commands
-Inside the TUI, you can manage the agent and skills dynamically using slash commands:
-- `/help` - Print all commands with descriptions
-- `/skills` - List all skills with status
-- `/install <github_url>` - Install a ClawHub skill from GitHub. Example: `/install https://github.com/user/repo`
-- `/enable <name>` - Enable a skill. Example: `/enable browser`
-- `/disable <name>` - Disable a skill. Example: `/disable search`
-- `/persona` - Show or change current persona settings
-- `/default` - Reset persona to default (DEVIL GPT AI)
-- `/sysinfo` - Print full Linux system info from the host telemetry
-- `/clear` - Clear chat history from display
-- `/exit` - Clean shutdown
+- **`agent/`**: The central nervous system. Contains the runtime, memory manager, mission planner, and persona engine.
+- **`config/`**: Where encrypted API keys and behavioral whitelists are persisted.
+- **`skills/`**: The extensible capability layer. Drop new Python scripts here to give HELM new abilities.
+- **`storage/`**: The brain's hippocampus. Holds SQLite databases, vector embeddings, and audit logs.
+- **`vision/`**: The visual cortex. Contains the API bridges to multimodal LLMs for interpreting images.
 
-### Installing a ClawHub Skill
-You can install external MCP skills seamlessly inside the TUI:
-```
-▶ /install https://github.com/user/awesome-mcp-skill
-```
-The agent will automatically clone the repository to `skills/community/`, detect the project type (Node.js/Python), install dependencies (`npm`/`pip`), and register the skill in `registry.json`. You must then `/enable` the skill to activate its tools.
+---
 
-### Persona Configuration
-The agent supports a Dual Persona wrapper. By default, its core unchangeable persona is **DEVIL GPT AI**. However, you can configure a Surface Name to interact with it day-to-day.
-To set or change your persona:
-```
-▶ /persona
-```
-You will be prompted to type a new surface name. If you want to revert back to the core persona, simply type `clear` when prompted, or use the `/default` slash command.
+## 📸 Screenshots
+
+| Dashboard | Telegram Integration |
+| :---: | :---: |
+| ![Dashboard](docs/images/dashboard.png) | ![Telegram](docs/images/telegram.png) |
+| **Vision Intelligence** | **TUI Interface** |
+| ![Vision](docs/images/vision.png) | ![TUI](docs/images/tui.png) |
+
+---
+
+## 🛠️ Troubleshooting
+
+- **API Key Errors:** If you typed your OpenRouter API key incorrectly, delete `config/settings.json` and restart the agent to trigger the setup prompt again.
+- **Missing Dependencies:** Ensure you ran `pip install -r requirements.txt`. If you encounter missing module errors for `cryptography` or `pillow`, install them manually: `pip install cryptography pillow`.
+- **Telegram Connection Issues:** Verify that your Telegram user ID is explicitly listed in the `whitelist` inside `config/settings.json`. HELM ignores messages from unauthorized users for safety.
+- **Permission Issues:** If HELM fails to execute skills or create directories, ensure you are running the terminal as an Administrator (Windows) or have correct folder ownership (Linux/macOS).
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -1,7 +1,7 @@
 """
 HELM Skill Vault — Feature 2
 4-gate validation pipeline for all incoming skills.
-Solves OpenClaw's poisoned skill hub problem.
+Solves legacy poisoned skill hub problem.
 
 Gates:
   1. Static scan   — pattern + AST analysis

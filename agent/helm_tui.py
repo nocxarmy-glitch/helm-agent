@@ -150,10 +150,10 @@ class HELMTUI:
         elif command == "/status":
             self.history.append(("system",
                 f"Surface: {self.persona.get_surface_name()}\n"
-                f"Core: NoxGPT-AI\n"
+                f"Core: DEVIL GPT AI\n"
                 f"Temp: {self.persona.get_temperature()}\n"
                 f"Mood: {mood_detector.current_mode()}\n"
-                f"OpenClaw: Active\n"
+                f"HELM Workspace: Active\n"
                 f"Guardian: {'active' if GuardianClient.ping() else 'offline'}"))
             return True
         elif command == "/exit":
@@ -223,6 +223,13 @@ class HELMTUI:
         saved_hist = session_manager.load_session_history("local_tui")
         for item in saved_hist:
             self.history.append((item["role"], item["content"]))
+            
+        # Phase 4: First conversation
+        first_conv = self.persona.config.get("first_conversation_done", False)
+        if not first_conv:
+            self.history.append(("agent", "What should I call you?\nWhat are you working on?\nHow can I help today?"))
+            self.persona.config["first_conversation_done"] = True
+            self.persona._save_config()
             
         while True:
             self.console.print(self.build_layout())

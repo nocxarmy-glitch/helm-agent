@@ -15,7 +15,7 @@ HELP_TEXT = """Available Commands:
   /enable <name> - Enable a skill
   /disable <name> - Disable a skill
   /persona   - Show or change current persona settings
-  /default   - Reset persona to default (NoxGPT-AI)
+  /default   - Reset persona to default (DEVIL GPT AI)
   /sysinfo   - Print full Linux system info
   /clear     - Clear chat history from display
   /exit      - Clean shutdown
@@ -84,7 +84,7 @@ async def handle_slash_command(cmd: str, dispatcher, tui_app) -> str:
     elif command == "/default":
         dispatcher.persona.reset_to_default()
         tui_app.update_ui()
-        return "Switched to default persona: NoxGPT-AI"
+        return "Switched to default persona: DEVIL GPT AI"
 
     elif command == "/sysinfo":
         info = dispatcher.linux_context.get_system_info()
