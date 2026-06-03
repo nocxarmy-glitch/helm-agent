@@ -328,7 +328,7 @@ class PersonaEngine:
         
         try:
             from agent.telegram_setup import telegram_setup_flow
-            from agent.openclaw_workspace import create_helm_workspace
+            from agent.helm_workspace import create_helm_workspace
             if telegram_token:
                 telegram_setup_flow(telegram_token, "HELM Autonomous Agent")
             create_helm_workspace(workspace)

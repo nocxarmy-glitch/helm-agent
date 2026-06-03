@@ -74,24 +74,23 @@ class PersonaEngine:
                 "memory": "~/.helm/memory",
                 "sessions": "~/.helm/sessions"
             },
-            "openclaw": {
-                "workspace": "helm",
-                "workspace_path": "~/.openclaw/workspaces/helm"
+            "helm_workspace": {
+                "workspace_path": "~/.helm/workspaces/helm"
             }
         }
         
         self._save_config()
         print("Onboarding complete!\n")
         
-        # Trigger OpenClaw + Telegram automated setup
+        # Trigger HELM + Telegram automated setup
         try:
             from agent.telegram_setup import telegram_setup_flow
-            from agent.openclaw_workspace import create_openclaw_workspace
+            from agent.helm_workspace import create_helm_workspace
             
             telegram_setup_flow(telegram_token, purpose)
-            create_openclaw_workspace(surface_name)
+            create_helm_workspace(surface_name)
         except Exception as e:
-            print(f"Warning: Failed to auto-configure OpenClaw/Telegram: {e}")
+            print(f"Warning: Failed to auto-configure HELM/Telegram: {e}")
 
     def get_surface_name(self) -> str:
         return self.config.get("persona", {}).get("surface_name", "Misa")

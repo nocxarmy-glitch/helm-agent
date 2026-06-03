@@ -61,19 +61,7 @@ def configure_helm_telegram(token: str, purpose: str):
     with open(config_path, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=4)
         
-    try:
-        import subprocess
-        # Check if openclaw is installed first
-        result = subprocess.run(["openclaw", "--version"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        if result.returncode == 0:
-            subprocess.run(["openclaw", "channel", "add", "telegram", "--token", token], check=True, stderr=subprocess.DEVNULL)
-            print("HELM Telegram channel linked to legacy OpenClaw.")
-        else:
-            print("HELM Telegram channel configured (legacy OpenClaw skipped).")
-    except FileNotFoundError:
-        print("HELM Telegram channel configured (legacy OpenClaw skipped).")
-    except Exception as e:
-        pass
+    print("HELM Telegram channel configured.")
 
     # Sync commands
     setup_telegram_commands(token, purpose)
